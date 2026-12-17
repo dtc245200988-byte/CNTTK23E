@@ -1,0 +1,57 @@
+﻿@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra API sống (GET /)
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ (trả 202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Bai lam hop le tu requests.http",
+  "priority": 3
+}
+
+### 3. Hỏi trạng thái bài vừa nộp (Processing)
+GET {{baseUrl}}/api/submissions/1001
+
+### 4. Hỏi bài không tồn tại (trả 404 Not Found)
+GET {{baseUrl}}/api/submissions/99999
+
+### 5. Thiếu answerText (trả 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "",
+  "priority": 1
+}
+
+### 6. Priority ngoài khoảng 1..3 (trả 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Test priority sai",
+  "priority": 9
+}
+
+### 7. JSON hỏng (trả 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac
+
+### 8. Ghi chú ca tắt RabbitMQ
+# Khi tat container RabbitMQ (docker stop rabbitmq), goi POST /api/submissions:
+# - API khong day duoc message vao hang doi 'edusubmit.grading.jobs'
+# - Tra ve loi ket noi broker (500 / Exception). Khi bat lai RabbitMQ thi gui binh thuong.
