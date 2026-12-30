@@ -8,4 +8,7 @@
     <!-- Dùng chung tệp StudentInfo.cs với BackendWorker -->
     <Compile Include="..\Shared\StudentInfo.cs" Link="StudentInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+  </ItemGroup>
 </Project>

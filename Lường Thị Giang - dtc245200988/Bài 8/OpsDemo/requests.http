@@ -19,5 +19,26 @@ Content-Type: application/json
 
 { "mode": "fail", "count": 2 }
 
+### 6. Mong đợi: VẪN 200 nhưng elapsedMs ~1-3 giây; log WebApi có "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
+### 7. Bật lỗi: Backend chậm 3 giây (lớn hơn AttemptTimeout 2 giây) đúng 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau ~3 giây; log "Thu lai lan 1 ... Ly do: TimeoutRejectedException"
+GET {{web}}/api/status
+
+### 9. Bật lỗi: 10 lần 503 (nhiều hơn số lần thử)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 "Backend khong tra loi" sau ~4-8 giây (đã thử 4 lần)
+GET {{web}}/api/status
+
 ### 11. Tắt lỗi giả lập
 DELETE {{be}}/admin/fault
