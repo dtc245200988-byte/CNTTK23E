@@ -1,0 +1,5 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 4. Mong đợi: 200 - WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
+GET {{web}}/api/status
