@@ -5,14 +5,24 @@ using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 
+// ---- Bài 8: chế độ tự khám cho HEALTHCHECK của Docker (image aspnet không có curl) ----
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
+builder.Services.AddHealthChecks();   // Bài 8 - Mã nguồn 8.8
 
 var app = builder.Build();
+app.MapHealthChecks("/health");       // Bài 8: Docker hỏi "còn sống không?"
 
-app.MapGet("/", () => $"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
+app.MapGet("/", () => $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
@@ -53,6 +63,7 @@ app.MapGet("/api/submissions/{submissionId:int}", (
 });
 
 app.Run();
+return 0;
 
 public sealed class SubmissionStore
 {
