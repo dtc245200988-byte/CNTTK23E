@@ -1,3 +1,4 @@
+# Bài 8 - PI 8.2 - OpsDemo. Chạy được cả khi dotnet run (2 cửa sổ) lẫn docker compose up.
 @web = http://localhost:5000
 @be = http://localhost:5100
 
@@ -7,7 +8,7 @@ GET {{web}}/health
 ### 2. Mong đợi: 200 "Healthy" - WebApi gọi được Backend (Unhealthy nếu Backend tắt)
 GET {{web}}/health/ready
 
-### 3. Mong đợi: 200 - cấu hình đang hiệu lực
+### 3. Mong đợi: 200 - cấu hình đang hiệu lực (runMode: appsettings.json / docker-compose / ...)
 GET {{web}}/api/config
 
 ### 4. Mong đợi: 200 - WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
@@ -42,3 +43,43 @@ GET {{web}}/api/status
 
 ### 11. Tắt lỗi giả lập
 DELETE {{be}}/admin/fault
+
+### 12. Bật lỗi "lose-reply": Backend xử lý XONG rồi mới trả 500 (mất phản hồi)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST KHÔNG có Idempotency-Key. Mong đợi: em ghi dự đoán vào README TRƯỚC khi gửi
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại "lose-reply" 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CÓ Idempotency-Key. Mong đợi: em ghi dự đoán vào README TRƯỚC khi gửi
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtcmau000457-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong đợi: 200 - danh sách task trong Backend (đếm số task của job ở ca 13 và ca 15)
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: 400 - JSON hỏng
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Mong đợi: 201 - tạo job bình thường, jobId = <4 số cuối MSSV>01
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
