@@ -5,10 +5,10 @@ name: edusubmit-${MSSV}
 services:
   rabbitmq:
     image: rabbitmq:3-management
-    hostname: rmq-${MSSV}                 # tên node RabbitMQ hiện ở góc phải trang quản trị
+    hostname: rmq-${MSSV} # tên node RabbitMQ hiện ở góc phải trang quản trị
     ports:
-      - "5672:5672"                       # AMQP - để chạy thử dịch vụ bằng dotnet run từ máy thật
-      - "15672:15672"                     # trang quản trị http://localhost:15672 (guest/guest)
+      - "5672:5672" # AMQP - để chạy thử dịch vụ bằng dotnet run từ máy thật
+      - "15672:15672" # trang quản trị http://localhost:15672 (guest/guest)
     healthcheck:
       # "ping" chỉ cho biết tiến trình RabbitMQ còn sống - CHƯA chắc cổng 5672 đã nhận kết nối.
       # "check_port_connectivity" thử kết nối vào các cổng (5672...) -> healthy = dịch vụ khác kết nối được.
@@ -23,12 +23,12 @@ services:
       dockerfile: docker/Submission.Api.Dockerfile
     image: edusubmit/submission-api:bai8
     ports:
-      - "5200:8080"                       # máy thật :5200 -> container :8080
+      - "5200:8080" # máy thật :5200 -> container :8080
     environment:
-      RabbitMq__HostName: rabbitmq        # "__" = dấu ":" -> khóa RabbitMq:HostName; "rabbitmq" = TÊN service
+      RabbitMq__HostName: rabbitmq # "__" = dấu ":" -> khóa RabbitMq:HostName; "rabbitmq" = TÊN service
     depends_on:
       rabbitmq:
-        condition: service_healthy        # chờ RabbitMQ KHỎE (nhận kết nối), không chỉ "container đã chạy"
+        condition: service_healthy # chờ RabbitMQ KHỎE (nhận kết nối), không chỉ "container đã chạy"
 
   notification-api:
     build:
@@ -49,7 +49,7 @@ services:
       dockerfile: docker/Grading.Worker.Dockerfile
     image: edusubmit/grading-worker:bai8
     environment:
-      RabbitMq__HostName: rabbitmq        # worker không có "ports": nó chỉ nói chuyện với RabbitMQ
+      RabbitMq__HostName: rabbitmq # worker không có "ports": nó chỉ nói chuyện với RabbitMQ
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -59,7 +59,7 @@ services:
       context: .
       dockerfile: docker/Submission.RealtimeClient.Dockerfile
     image: edusubmit/realtime-client:bai8
-    profiles: ["client"]                  # KHÔNG tự chạy với "up"; chạy bằng: docker compose run --rm realtime-client
+    profiles: ["client"] # KHÔNG tự chạy với "up"; chạy bằng: docker compose run --rm realtime-client
     command:
       - "http://submission-api:8080"
       - "http://notification-api:8080"
