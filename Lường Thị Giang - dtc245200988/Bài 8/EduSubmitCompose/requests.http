@@ -1,0 +1,42 @@
+﻿# Bài 8 - PI 8.3 - EduSubmit chạy bằng Docker Compose.
+# Trước khi gửi: docker compose up -d  rồi  docker compose ps  (4 container Up, 3 cái "healthy").
+# Đổi 98801 thành mã bài nộp (4 số cuối MSSV x 100 + 1).
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 98801
+
+### 1. Mong đợi: 200 "Healthy" - Submission.Api (container) còn sống
+GET {{api}}/health
+
+### 2. Mong đợi: 200 "Healthy" - Notification.Api còn sống
+GET {{noti}}/health
+
+### 3. Mong đợi: 200 - thấy MSSV và "machine" là MÃ CONTAINER (không phải tên máy em)
+GET {{noti}}/
+
+### 4. Mong đợi: 202 Processing - nộp bài
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200988", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Mong đợi: 200 Graded + score - sau khoảng 2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 200 Processing - API không nhận lại kết quả (giữ nguyên thiết kế Bài 7)
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong đợi: 404 - bài không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400 - JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. (PT3) Gửi sau "docker compose stop rabbitmq". Mong đợi: em ghi dự đoán vào README TRƯỚC khi gửi (gửi cả ca 1)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200988", "answerText": "Nop luc RabbitMQ tat" }
