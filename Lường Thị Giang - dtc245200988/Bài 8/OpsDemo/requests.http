@@ -1,7 +1,14 @@
 @web = http://localhost:5000
 @be = http://localhost:5100
 
-### 4. Mong đợi: 200 - WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
-GET {{web}}/api/status
+### 1. Mong đợi: 200 "Healthy" - WebApi còn sống
+GET {{web}}/health
+
+### 2. Mong đợi: 200 "Healthy" - WebApi gọi được Backend (Unhealthy nếu Backend tắt)
+GET {{web}}/health/ready
+
 ### 3. Mong đợi: 200 - cấu hình đang hiệu lực
 GET {{web}}/api/config
+
+### 4. Mong đợi: 200 - WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
+GET {{web}}/api/status
