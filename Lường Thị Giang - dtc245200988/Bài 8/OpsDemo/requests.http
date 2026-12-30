@@ -3,3 +3,5 @@
 
 ### 4. Mong đợi: 200 - WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
 GET {{web}}/api/status
+### 3. Mong đợi: 200 - cấu hình đang hiệu lực
+GET {{web}}/api/config
