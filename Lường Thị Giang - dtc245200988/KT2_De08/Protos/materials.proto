@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "WorkshopMaterials.Contracts";
+
+package materials;
+
+service MaterialService {
+  rpc IssueMaterials (IssueMaterialsRequest) returns (IssueMaterialsReply);
+}
+
+message IssueMaterialsRequest {
+  string item_code = 1;
+  int32 quantity = 2;
+}
+
+message IssueMaterialsReply {
+  string slip_id = 1;
+}
