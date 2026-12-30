@@ -12,3 +12,12 @@ GET {{web}}/api/config
 
 ### 4. Mong đợi: 200 - WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
 GET {{web}}/api/status
+
+### 5. Bật lỗi: 2 lần tới Backend trả 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 11. Tắt lỗi giả lập
+DELETE {{be}}/admin/fault
